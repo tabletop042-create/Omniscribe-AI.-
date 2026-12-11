@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Omniscribe AI by TableTop</title>
+<style>
+:root{--mute:#b9c9ee;--blue:#6cc4ff;--glass:rgba(255,255,255,.09);--line:rgba(160,200,255,.3)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.5 system-ui,"Segoe UI",sans-serif;background:radial-gradient(1200px 700px at 70% 85%,#1f6fe0 0,#0d3a9a 42%,#071a4d 100%) fixed}
+.app{display:flex;min-height:100vh}
+aside{width:250px;flex:none;padding:18px 14px;background:rgba(5,15,50,.6);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(10px)}
+.brand{font-weight:700;font-size:1.35rem;color:var(--blue);margin:0 0 12px 4px}
+.newchat{padding:12px;border:1px solid #4d7dff;background:rgba(40,80,200,.35);color:#fff;border-radius:10px;font-weight:600;font-size:.95rem}
+.lab{margin:16px 6px 2px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.nav{text-align:left;padding:10px 12px;border:0;background:transparent;color:#dce8ff;border-radius:10px;font-size:.95rem}
+.nav.on,.nav:hover{background:rgba(255,255,255,.13)}
+#net{margin-top:auto;color:var(--mute);font-size:.8rem;padding:6px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 20px}
+#burger{display:none;align-self:flex-start;padding:6px 12px;border:1px solid var(--line);background:var(--glass);color:#fff;border-radius:10px;font-size:1.1rem;margin-bottom:8px}
+.view{display:none;flex:1;flex-direction:column;max-width:780px;width:100%;margin:0 auto}.view.on{display:flex}
+h2{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:800;line-height:1.15;margin:0 0 14px;text-align:center}
+h3{margin:4px 0 12px;font-size:1.3rem}
+.tag{text-align:center;color:#e3ecff;margin:0}
+#hi{margin:13vh 0 0}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(8px)}
+input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:inherit;margin:6px 0;outline:none}
+input::placeholder,textarea::placeholder{color:#c7d6f5}
+input:focus,textarea:focus{border-color:var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip,.go{padding:10px 16px;border-radius:10px;font-size:.93rem;border:1px solid var(--line);background:transparent;color:#fff}
+.go{background:#cfe3ff;color:#0c2c78;border:0;font-weight:600}
+.lim{display:flex;gap:8px}.lim input{flex:1}
+pre{white-space:pre-wrap;word-wrap:break-word;background:rgba(4,14,50,.55);border-radius:12px;padding:14px;margin:12px 0 0;font:.9rem/1.55 ui-monospace,Consolas,monospace;min-height:3em}
+small{color:var(--mute);display:block;margin-top:10px;font-size:.78rem}
+details{margin-top:12px;font-size:.88rem;color:var(--mute)}summary{cursor:pointer;padding:6px}
+#chat{display:flex;flex-direction:column;flex:1}
+.msg{margin:10px 0;white-space:pre-wrap;background:var(--glass);border:1px solid var(--line);padding:12px 14px;border-radius:14px;max-width:92%}
+.me{align-self:flex-end;background:rgba(207,227,255,.22)}
+.comp{position:sticky;bottom:12px;display:flex;align-items:flex-end;gap:10px;padding:10px;border:1px solid var(--line);background:rgba(120,180,255,.25);border-radius:14px;margin-top:auto}
+.comp textarea{border:0;background:transparent;margin:0;padding:8px;resize:none;max-height:140px}
+#send{padding:10px 18px;border:0;border-radius:10px;background:#cfe3ff;color:#0c2c78;font-weight:600}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;width:270px;transform:translateX(-100%);transition:transform .2s;z-index:5}aside.open{transform:none}#burger{display:block}}
+.hrow{display:flex;align-items:center;border-radius:10px}.hrow:hover{background:rgba(255,255,255,.1)}
+.hrow .t{flex:1;min-width:0;text-align:left;background:none;border:0;color:#dce8ff;padding:8px 10px;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .x{background:none;border:0;color:var(--mute);padding:6px 8px}
+#hist{overflow:auto;max-height:34vh}
+#setup{margin-top:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+<div class="brand">&#10022; Omniscribe</div>
+<button class="newchat" id="new">+ New Chat</button>
+<div class="lab">Offline tools <span class="dot"></span></div>
+<button class="nav" data-v="maths">&sum; Maths solver</button>
+<button class="nav" data-v="write">&#9998; Writing check</button>
+<button class="nav" data-v="py">&lt;/&gt; Python cheatsheet</button>
+<div class="lab">Online</div>
+<button class="nav on" data-v="chat">&#128172; Ask anything</button>
+<div class="lab">History</div><div id="hist"></div>
+<button class="nav" id="setbtn">&#9881; Connection settings</button>
+<div id="net"></div>
+</aside>
+<main>
+<button id="burger" aria-label="Menu">&#9776;</button>
+
+<div class="view on" id="v-chat"><div id="chat"><div id="hi"><h2>Meet your AI.<br>Meet Omniscribe.</h2><p class="tag">Your ideas. Your questions. One intelligent workspace.</p></div></div>
+<div id="setup" class="card" style="display:none"><b>Sign in to start chatting</b>
+<small style="margin:6px 0 10px">Omniscribe's AI is provided by Puter, a third-party service. Tap the button to sign in or create a free Puter account (one time). Your usage comes from your own Puter allowance, so there are no keys to set up. Don't type private details.</small>
+<div class="row"><button class="go" id="savecfg">Continue with Puter</button></div><small id="chk" style="white-space:pre-wrap"></small><div id="setmsg" style="margin-top:8px;white-space:pre-wrap"></div></div>
+<div class="comp"><textarea id="q" rows="1" placeholder="Message Omniscribe AI..."></textarea><button id="send">Send</button></div>
+<small style="text-align:center">Omniscribe AI, by TableTop. The AI is provided through Puter (a third-party service) and looks questions up on Wikipedia first. AI answers can be wrong, so check anything important.</small></div>
+
+<div class="view" id="v-maths"><h3>&sum; Maths solver <small style="display:inline">(works offline)</small></h3><div class="card">
+<input id="m" placeholder="e.g. 2x+3=11   x^2-5x+6=0   3x^2+sin(x)" autocomplete="off" autocapitalize="off">
+<div class="lim"><input id="lo" placeholder="Integral from (optional)"><input id="hi2" placeholder="to"></div>
+<div class="row"><button class="go" data-a="solve">Solve / Calculate</button><button class="chip" data-a="simp">Simplify</button><button class="chip" data-a="der">Derivative</button><button class="chip" data-a="int">Integral</button></div>
+<pre id="mo">Type a problem, then tap a button.</pre>
+<small>Use ^ for powers, &times; or * to multiply. No factoring here, and integrals cover polynomials and simple sin, cos, e^x and 1/x.</small></div></div>
+
+<div class="view" id="v-write"><h3>&#9998; Writing check <small style="display:inline">(works offline)</small></h3><div class="card">
+<textarea id="wt" rows="7" placeholder="Paste or type your writing..."></textarea>
+<div class="row"><button class="go" id="wc">Check my writing</button></div><pre id="wo">Counts words, readability and common slips.</pre>
+<small>Checks common slips only. It is not a full grammar checker.</small></div></div>
+
+<div class="view" id="v-py"><h3>&lt;/&gt; Python cheatsheet <small style="display:inline">(works offline)</small></h3><div class="card"><pre>print("Hi")            show text
+name = input("Name? ") ask (gives text)
+age = int(input())     text -> whole number
+if x > 5:              if / elif / else
+    print("big")
+for i in range(5):     0,1,2,3,4
+while x < 10:          x += 1
+nums = [3, 1, 2]       nums.append(4)  len(nums)
+d = {"a": 1}           d["a"]  d.get("b", 0)
+def add(a, b):         return a + b
+try: ...               except ValueError: ...
+
+Common mistakes: = vs ==, missing :, wrong
+indent (use 4 spaces), input() is text, lists
+start at 0, add instead of add().</pre></div></div>
+</main></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+function view(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#side').classList.remove('open')}
+
+/* ---------- Maths ---------- */
+const norm=t=>t.replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt');
+const fmt=n=>typeof n==='number'?String(+n.toPrecision(10)):math.format(n,{precision:8});
+const show=n=>n.toString().replace(/\s*\*\s*/g,'').replace(/\^/g,'^');
+function vars(node){const s=new Set();node.traverse((n,p,parent)=>{if(n.isSymbolNode&&!(n.name in math)&&!(parent&&parent.isFunctionNode&&parent.fn===n))s.add(n.name)});return[...s]}
+function coeffs(node,v){let f=node,out=[],fact=1;
+ for(let k=0;k<=8;k++){let c;try{c=f.evaluate({[v]:0})}catch(e){return null}
+  if(typeof c!=='number'||!isFinite(c))return null;out.push(c/fact);fact*=k+1;f=math.derivative(f,v)}
+ if(math.simplify(f).toString()!=='0')return null;
+ while(out.length>1&&Math.abs(out[out.length-1])<1e-12)out.pop();return out}
+function numRoots(node,v){const f=x=>{try{return node.evaluate({[v]:x})}catch(e){return NaN}};const r=[];let a=-50,pa=f(a);
+ for(let i=1;i<=4000;i++){const b=-50+i*0.025,pb=f(b);
+  if(isFinite(pa)&&isFinite(pb)&&pa*pb<0){let lo=a,hi=b;for(let j=0;j<60;j++){const m=(lo+hi)/2;f(lo)*f(m)<=0?hi=m:lo=m}const x=(lo+hi)/2;if(Math.abs(f(x))<1e-6)r.push(+x.toPrecision(8))}
+  else if(pb===0)r.push(b);a=b;pa=pb}return r}
+function solve(t){const L=[];let node,eq=t.includes('=');
+ if(eq){const [l,r]=t.split('=');node=math.parse('('+norm(l)+')-('+norm(r)+')')}else node=math.parse(norm(t));
+ const vs=vars(node);
+ if(!vs.length){const v=math.evaluate(node.toString());
+  return eq?'There is no letter to solve for. The statement is '+(Math.abs(v)<1e-12?'TRUE':'FALSE'):'Worked out using the order of operations.\nAnswer: '+fmt(v)}
+ const v=vs.includes('x')?'x':vs[0];
+ if(!eq)L.push("No '=' sign, so I find where it equals 0.");
+ L.push('Step 1: Move everything to one side:\n   '+show(math.simplify(node))+' = 0');
+ const c=coeffs(node,v);
+ if(c&&c.length===2){L.push('Step 2: Linear equation (a·'+v+' + b = 0):\n   a = '+fmt(c[1])+', b = '+fmt(c[0]),
+  'Step 3: Divide:\n   '+v+' = '+fmt(-c[0]/c[1]));L.push('Solution:\n   '+v+' = '+fmt(-c[0]/c[1]))}
+ else if(c&&c.length===3){const[cc,b,a]=c,D=b*b-4*a*cc;
+  L.push('Step 2: Quadratic (a·'+v+'² + b·'+v+' + c = 0):\n   a = '+fmt(a)+', b = '+fmt(b)+', c = '+fmt(cc),
+   'Step 3: Discriminant D = b² - 4ac = '+fmt(D)+'\n   '+(D>0?'D is positive: two real answers.':D==0?'D is zero: one repeated answer.':'D is negative: complex answers (with i).'),
+   'Step 4: Formula:\n   '+v+' = (-b ± √D) / 2a');
+  if(D>=0){const s=Math.sqrt(D);L.push('Solution'+(D>0?'s':'')+':\n   '+v+' = '+fmt((-b-s)/(2*a))+(D>0?'\n   '+v+' = '+fmt((-b+s)/(2*a)):''))}
+  else{const re=-b/(2*a),im=Math.sqrt(-D)/(2*a);L.push('Solutions:\n   '+v+' = '+fmt(re)+' - '+fmt(Math.abs(im))+'i\n   '+v+' = '+fmt(re)+' + '+fmt(Math.abs(im))+'i')}}
+ else{const r=numRoots(node,v);L.push('Step 2: This needs a numeric method (searching -50 to 50).');
+  L.push(r.length?'Approximate real solutions:\n   '+r.map(x=>v+' ≈ '+x).join('\n   '):'No real solutions found between -50 and 50.')}
+ return L.join('\n')}
+function simp(t){const n=math.parse(norm(t));if(!vars(n).length)return 'Answer: '+fmt(math.evaluate(n.toString()));
+ let ex;try{ex=show(math.rationalize(n))}catch(e){ex='(not a simple polynomial)'}
+ return 'Expanded:\n   '+ex+'\nSimplified:\n   '+show(math.simplify(n))}
+function der(t){const n=math.parse(norm(t)),vs=vars(n),v=vs.includes('x')?'x':(vs[0]||'x');
+ if(!vs.length)return 'A plain number never changes, so the derivative is 0.';
+ return 'd/d'+v+' of '+show(n)+'\n   = '+show(math.simplify(math.derivative(n,v)))}
+function integ(t,lo,hi){const n=math.parse(norm(t)),vs=vars(n),v=vs.includes('x')?'x':(vs[0]||'x');let F,rule;
+ const c=coeffs(n,v);
+ if(c){F=c.map((a,k)=>a===0?'':'('+fmt(a/(k+1))+')*'+v+'^'+(k+1)).filter(Boolean).join(' + ')||'0';rule='power rule on each term: raise the power by 1, then divide by it'}
+ else{const s=n.toString().replace(/\s/g,''),T={['sin('+v+')']:'-cos('+v+')',['cos('+v+')']:'sin('+v+')',['exp('+v+')']:'exp('+v+')',['e^'+v]:'exp('+v+')',['1/'+v]:'log(abs('+v+'))'};
+  if(!T[s])return "I can't integrate that one in the web version yet. The Python version (Pydroid) can handle more.";F=T[s];rule='a standard integral'}
+ const G=math.parse(F);let o='Method: '+rule+'\n∫ '+show(n)+' d'+v+' = '+show(math.simplify(G))+' + C';
+ if(lo!==''&&hi!==''){const a=math.evaluate(norm(lo)),b=math.evaluate(norm(hi)),val=G.evaluate({[v]:b})-G.evaluate({[v]:a});o+='\nFrom '+fmt(a)+' to '+fmt(b)+':\n   = '+fmt(val)}
+ return o}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const t=$('#m').value.trim();if(!t){$('#mo').textContent='Type a problem first.';return}
+ if(typeof math==='undefined'){$('#mo').textContent='The maths engine has not loaded yet. Connect to the internet once, then it works offline.';return}
+ try{const a=b.dataset.a;$('#mo').textContent=a==='solve'?solve(t):a==='simp'?simp(t):a==='der'?der(t):integ(t,$('#lo').value.trim(),$('#hi2').value.trim())}
+ catch(e){$('#mo').textContent="Sorry, I couldn't read that. Use ^ for powers and brackets, like (x+2)(x+3)."}});
+
+/* ---------- Ask anything ---------- */
+const MODELS=['google/gemini-2.5-flash','qwen/qwen3.8-flash',''];let hist=[],cur=null,chats=[];try{chats=JSON.parse(localStorage.getItem('omni_chats')||'[]')}catch(e){}
+
+const STOP=new Set('a about all am an and any are as at be been but by can could did do does for from had has have how i if in into is it its me my of on or please should so tell that the their there these they this those to was we were what when where which who whom why will with would you your'.split(' '));
+function add(txt,me){$('#hi').style.display='none';const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=txt;$('#chat').appendChild(d);d.scrollIntoView({block:'nearest'});return d}
+async function wiki(q){const kw=q.split(/[^A-Za-z0-9']+/).filter(w=>w&&!STOP.has(w.toLowerCase())).slice(0,8).join(' ')||q;
+ const u='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(kw)+'&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exchars=700&exlimit=3&redirects=1&format=json&formatversion=2&origin=*';
+ try{const r=await fetch(u),j=await r.json();return(j.query?.pages||[]).sort((a,b)=>a.index-b.index).filter(p=>p.extract).map((p,i)=>'[Wikipedia '+(i+1)+'] '+p.title+': '+p.extract.replace(/\s+/g,' ')).join('\n')}catch(e){return''}}
+$('#send').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;
+ if(!navigator.onLine){add('You are offline. The offline tools in the sidebar still work.');return}
+ try{await loadPuter()}catch(e){add('The AI service could not load ('+e.message+'). Open Connection settings and check the status line.');$('#setup').style.display='';chk();return}
+ if(!puter.auth.isSignedIn()){$('#setup').style.display='';add('Tap "Continue with Puter" below to sign in first.');return}
+ $('#q').value='';$('#q').style.height='auto';add(q,true);if(!cur){cur={id:Date.now(),title:q.slice(0,40),msgs:[]};chats.unshift(cur);hist=cur.msgs}const w=add('Looking it up...');const tried=!(/^(hi|hello|hey|yo|thanks|thank you|ok|okay)\b/i.test(q)||q.length<8);const ctx=tried?await wiki(q):'';w.textContent='Thinking...';
+ const today=new Date().toDateString();
+ const sys="Your name is Omniscribe AI. You are the study buddy inside the Omniscribe AI app, made by a company called TableTop. If asked who you are or who made you, say you are Omniscribe AI from TableTop. Never say you are ChatGPT or that another company made the app. If asked which AI model powers you, say honestly that Omniscribe runs on a third-party AI model and you don't know the details. Never claim to be human. You may be given WEB RESULTS from Wikipedia: use them, trust them over your memory, and say where the answer came from. If they don't answer the question, say so. With no web results, don't guess about recent events or whether someone is alive: say you can't confirm. Answer briefly in plain text, like a good teacher. Today is "+today+".";
+ const msgs=[{role:'system',content:sys},...hist.slice(-8),{role:'user',content:q+(ctx?'\n\nWEB RESULTS:\n'+ctx:'')}];
+ let text='',err='';
+ for(const m of MODELS){try{const r=await puter.ai.chat(msgs,m?{model:m}:{});
+   let c=typeof r==='string'?r:(r&&r.message?r.message.content:(r&&r.toString?r.toString():''));
+   if(Array.isArray(c))c=c.map(x=>x.text||'').join('');
+   text=String(c||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*(.+?)\*\*/g,'$1').trim();
+   if(text){err='';break}}
+  catch(e){err=String((e&&(e.message||(e.error&&e.error.message||e.error)))||'The AI service had a problem.');
+   if(/auth|sign.?in|login|401|403/i.test(err)){err='Please sign in with Puter again (open Connection settings).';break}}}
+ if(!text&&!err)err='The AI did not give an answer. Try again.';
+ if(err){w.textContent=err;return}
+ w.textContent=text+(ctx||!tried?'':'\n\n(I found nothing online for that, so this comes from the AI memory and may be out of date.)');
+ cur.msgs.push({role:'user',content:q},{role:'assistant',content:text});hist=cur.msgs;save();renderHist()};
+$('#q').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'};
+
+const SP={recieve:'receive',alot:'a lot',definately:'definitely',seperate:'separate',occured:'occurred',untill:'until',wierd:'weird',teh:'the',thier:'their',becuase:'because',freind:'friend',tommorow:'tomorrow',writting:'writing',begining:'beginning',beleive:'believe',buisness:'business',goverment:'government',enviroment:'environment',necesary:'necessary',neccessary:'necessary',sucess:'success',wich:'which',adress:'address',acheive:'achieve',accomodate:'accommodate',embarass:'embarrass'};
+function syl(w){w=w.toLowerCase().replace(/[^a-z]/g,'');if(w.length<=3)return w?1:0;w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');return Math.max(1,(w.match(/[aeiouy]{1,2}/g)||[]).length)}
+$('#wc').onclick=()=>{const t=$('#wt').value.trim();if(!t){$('#wo').textContent='Paste some writing first.';return}
+ const W=t.match(/[A-Za-z0-9']+(?:-[A-Za-z0-9']+)*/g)||[],S=t.split(/(?<=[.!?])\s+/).filter(s=>s.trim()),n=W.length||1,sy=W.reduce((a,w)=>a+syl(w),0),avg=n/Math.max(S.length,1),fre=206.835-1.015*avg-84.6*sy/n;
+ const L=['Words: '+W.length+'   Sentences: '+S.length,'Average sentence: '+avg.toFixed(0)+' words','Reading time: about '+Math.max(1,Math.round(n/200*60))+' sec','Readability: '+Math.max(0,Math.min(100,fre)).toFixed(0)+'/100','','Things to check:'],f=[],seen=new Set();
+ W.forEach(w=>{const l=w.toLowerCase();if(SP[l]&&!seen.has(l)){seen.add(l);f.push('- Spelling: "'+w+'" should be "'+SP[l]+'".')}});
+ [[/\b(?:could|would|should|must)\s+of\b/gi,'Use "have", not "of"'],[/\b([A-Za-z']+)\s+\1\b/gi,'Repeated word'],[/(?<![A-Za-z'])i(?![A-Za-z'])/g,'Write I as a capital letter'],[/\S {2,}\S/g,'Double space'],[/\b(?:better|worse|more|less|bigger|smaller|faster|older)\s+then\b/gi,'Use "than" when comparing'],[/\bits\s+(?:a|an|not|been|going)\b/gi,'Check: it\'s (it is) may be needed'],[/\btheir\s+(?:is|are|was|were)\b/gi,'Check: there is/are']].forEach(([re,tip])=>{(t.match(re)||[]).slice(0,2).forEach(m=>f.push('- "'+m.trim()+'": '+tip))});
+ S.forEach(s=>{const c=(s.match(/[A-Za-z0-9']+/g)||[]).length;if(c>30)f.push('- Long sentence ('+c+' words): "'+s.split(/\s+/).slice(0,6).join(' ')+'..." Try splitting it.')});
+ const wk=(t.match(/\b(very|really|just|quite|basically|literally|actually)\b/gi)||[]).length;if(wk)f.push('- Words that add little: '+wk+' (very, really, just...). Try cutting them.');
+ $('#wo').textContent=L.concat(f.length?f:['No problems spotted. (Common slips only, so still read it through.)']).join('\n')};
+const net=()=>{$('#net').textContent=navigator.onLine?'\u25CF Online':'\u25CF Offline: offline tools still work'};addEventListener('online',net);addEventListener('offline',net);net();
+$('#burger').onclick=()=>$('#side').classList.toggle('open');
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$('#new').onclick=newChat;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+function loadPuter(){return new Promise((res,rej)=>{if(typeof puter!=='undefined')return res();
+ let s=document.querySelector('script[data-puter]');if(!s){s=document.createElement('script');s.src='https://js.puter.com/v2/';s.setAttribute('data-puter','1');document.head.appendChild(s)}
+ const t=setTimeout(()=>rej(new Error('timed out')),15000);s.addEventListener('load',()=>{clearTimeout(t);typeof puter!=='undefined'?res():rej(new Error('loaded but did not start'))});
+ s.addEventListener('error',()=>{clearTimeout(t);s.remove();rej(new Error('could not reach js.puter.com'))})})}
+function chk(){const o=b=>b?'\u2713':'\u2717';$('#chk').textContent='Status: Internet '+o(navigator.onLine)+'  Maths engine '+o(typeof math!=='undefined')+'  Puter '+o(typeof puter!=='undefined')+'  Page: '+location.protocol.replace(':','')+(/^(about|blob|data):$/.test(location.protocol)?'\n\u26A0 This looks like a preview inside another app, which blocks outside connections. Open the downloaded file in Chrome instead.':'')}
+function save(){try{localStorage.setItem('omni_chats',JSON.stringify(chats.slice(0,50)))}catch(e){}}
+function newChat(){$('#chat').querySelectorAll('.msg').forEach(m=>m.remove());$('#hi').style.display='';hist=[];cur=null;view('chat')}
+function openChat(id){const c=chats.find(k=>k.id===id);if(!c)return;newChat();cur=c;hist=c.msgs;c.msgs.forEach(m=>add(m.content,m.role==='user'))}
+function renderHist(){const h=$('#hist');h.textContent='';if(!chats.length){const s=document.createElement('small');s.textContent='No chats yet.';h.appendChild(s);return}
+ chats.forEach(c=>{const r=document.createElement('div');r.className='hrow';const t=document.createElement('button');t.className='t';t.textContent=c.title;t.onclick=()=>openChat(c.id);
+  const x=document.createElement('button');x.className='x';x.textContent='\u2715';x.title='Delete';x.onclick=()=>{chats=chats.filter(k=>k.id!==c.id);if(cur&&cur.id===c.id)newChat();save();renderHist()};r.append(t,x);h.appendChild(r)})}
+$('#setbtn').onclick=()=>{$('#setup').style.display='';view('chat')};
+$('#savecfg').onclick=async()=>{const m=$('#setmsg');
+ try{m.textContent='Loading the Puter service...';await loadPuter()}catch(e){m.textContent='Could not load the Puter service ('+e.message+'). Check your internet, then try again.';chk();return}
+ try{m.textContent='Opening Puter sign-in...';await puter.auth.signIn();
+  if(puter.auth.isSignedIn()){$('#setup').style.display='none';m.textContent='';add('Signed in. Say hello to Omniscribe!')}else m.textContent='Sign-in was not completed. Tap the button to try again.'}
+ catch(e){m.textContent='Sign-in did not finish. If a popup was blocked, allow popups for this page and try again.'}};
+renderHist();$('#setup').style.display='';chk();loadPuter().then(()=>{if(puter.auth.isSignedIn())$('#setup').style.display='none';chk()}).catch(chk);
+</script>
+</body>
+</html>
